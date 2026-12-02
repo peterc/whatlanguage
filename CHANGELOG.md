@@ -1,10 +1,10 @@
 # Changelog
 
-## Unreleased
+## 3.1.0 / 2026-12-02
 
-- Give equally frequent input trigrams the same rank so spelling cannot break
-  frequency ties. This changes detection scores and fixes the English sentence
-  misclassified as Latin in #52.
+- Give equally frequent input trigrams the same rank, fixing an English sentence
+  misclassified as Latin (#52). Detection scores and rankings can change for the
+  same input.
 
 ## 3.0.0 / 2026-10-20
 
