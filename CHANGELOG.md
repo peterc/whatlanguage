@@ -5,6 +5,7 @@
 - Give equally frequent input trigrams the same rank, fixing an English sentence
   misclassified as Latin (#52). Detection scores and rankings can change for the
   same input.
+- Correct ASCII trigram counts on TruffleRuby 40.1.
 
 ## 3.0.0 / 2026-10-20
 

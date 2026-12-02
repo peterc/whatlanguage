@@ -340,31 +340,29 @@ class WhatLanguage
     occurrences
   end
 
-  # Lowercased ASCII has only a-z letters and no combining marks. Use byte
-  # values and a reusable three-byte key to avoid allocating character strings.
+  # Count ASCII trigrams as packed integers. Decode each distinct key after
+  # counting to avoid mutating a string used for hash lookups.
   def ascii_trigram_counts(text)
     occurrences = Hash.new(0)
-    trigram = +"\0\0\0"
     c1 = nil
     c2 = 32
     text.each_byte do |byte|
       c3 = byte.between?(97, 122) ? byte : 32
       if c1 && !(c2 == 32 && (c1 == 32 || c3 == 32))
-        trigram.setbyte(0, c1)
-        trigram.setbyte(1, c2)
-        trigram.setbyte(2, c3)
+        trigram = (c1 << 16) | (c2 << 8) | c3
         occurrences[trigram] += 1
       end
       c1 = c2
       c2 = c3
     end
     if c1 && c2 != 32
-      trigram.setbyte(0, c1)
-      trigram.setbyte(1, c2)
-      trigram.setbyte(2, 32)
+      trigram = (c1 << 16) | (c2 << 8) | 32
       occurrences[trigram] += 1
     end
-    occurrences
+
+    occurrences.transform_keys! do |trigram|
+      [trigram >> 16, (trigram >> 8) & 0xff, trigram & 0xff].pack('C3')
+    end
   end
 
   # Out-of-place distance between a language's ordered trigram profile and the
