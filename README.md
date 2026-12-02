@@ -28,11 +28,11 @@ Digits, punctuation, and emoji do not count toward the minimum text length and a
 
 The trigram profiles are vendored from [whatlang](https://github.com/greyblake/whatlang-rs), a port of [Franc](https://github.com/wooorm/franc), whose models are built from the public-domain UDHR corpus (see Credits). The model is a ~220 KB JSON file.
 
-Repeated calls over the full language set use a shared trigram index. A rolling
-window counts input trigrams without building a character array. Scores and
-rankings are unchanged. See the [indexing benchmarks](benchmark/README.md) and
-[long-input benchmarks](benchmark/long-inputs.md) for timings, allocations, and
-memory costs.
+Input trigrams with the same frequency share a rank. Repeated calls over the full
+language set use a shared trigram index, and a rolling window counts input trigrams
+without building a character array. See the [indexing benchmarks](benchmark/README.md)
+and [long-input benchmarks](benchmark/long-inputs.md) for timings, allocations,
+and memory costs.
 
 ## Usage
 
@@ -44,8 +44,8 @@ text = "Die Stadt plant neue Investitionen in den öffentlichen Verkehr"
 result = wl.detect(text)
 result.language   # => :german
 result.iso        # => :de
-result.score      # => 79018
-result.ranked     # => [[:german, 79018], [:dutch, 77631], ... ]
+result.score      # => 79140
+result.ranked     # => [[:german, 79140], [:dutch, 77600], ... ]
 ```
 
 `result.iso` and `language_iso` return ISO 639-1 symbols with an ISO 639-3
@@ -61,8 +61,8 @@ the language names.
 Return ranked scores, or the score hash:
 
 ```ruby
-wl.ranked(text)       # => [[:german, 79018], [:dutch, 77631], ... ]
-wl.score_hash(text)   # => { german: 79018, dutch: 77631, ... }
+wl.ranked(text)       # => [[:german, 79140], [:dutch, 77600], ... ]
+wl.score_hash(text)   # => { german: 79140, dutch: 77600, ... }
 ```
 
 Restrict candidate languages:
@@ -76,10 +76,9 @@ a built-in preference. These five were selected using the
 [2025 total-speaker ranking](https://www.visualcapitalist.com/ranked-the-worlds-most-spoken-languages-in-2025/)
 (including second-language speakers). Eligible trigram candidates receive the
 same bonus: 600 ranking points through 10 letters, decreasing linearly to zero
-at 50 letters. Longer texts keep their original scores. The preference is not
-configurable; it respects `only:` and script detection. Chinese already resolves
-from its script, so it does not need a statistical bonus. Scores exposed by the
-API include the bonus and remain ranking values, not probabilities.
+at 50 letters. The fixed preference respects `only:` and script detection.
+Chinese resolves directly from its script. API scores include the bonus and
+indicate relative rank.
 
 Short shared-script fragments are ignored by default because there is not enough signal to rank their languages reliably. The threshold applies to the statistical trigram stage; scripts that identify a single supported language, such as Greek, Korean, or Thai, can still resolve from shorter text. The threshold can be adjusted:
 

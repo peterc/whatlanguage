@@ -4,7 +4,7 @@ require_relative "test_helper"
 require_relative "support/reference_detector"
 
 class PreprocessingTest < Minitest::Test
-  def test_preprocessing_matches_original_for_unicode_and_boundaries
+  def test_preprocessing_matches_reference_for_unicode_and_boundaries
     original = WhatLanguageTestSupport::ReferenceDetector.new
     optimized = WhatLanguage.new
     samples = ["", "a", "ab", "abc", "abcd", " a ", "a  b", "  a   b  ",
@@ -27,6 +27,14 @@ class PreprocessingTest < Minitest::Test
       assert_equal original.send(:trigram_positions, normalized),
                    optimized.send(:trigram_positions, normalized), label
     end
+  end
+
+  def test_trigrams_with_equal_frequency_share_their_midpoint_rank
+    positions = WhatLanguage.new.send(:trigram_positions, "the cat the dog")
+
+    assert_equal [" th", "he ", "the"], positions.select { |_, rank| rank == 1 }.keys.sort
+    assert_equal 9, positions.count { |_, rank| rank == 7 }
+    assert_equal 12, positions.size
   end
 
   def test_winner_only_apis_preserve_ties_and_empty_results

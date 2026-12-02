@@ -20,6 +20,23 @@ class AccuracyTest < Minitest::Test
     end
   end
 
+  def test_english_sentence_with_latinate_vocabulary
+    text = "the capital of france is **paris**. it is the most populous city in the country " \
+           "and holds significant administrative and cultural importance."
+
+    [text, text.delete("*")].each do |sample|
+      assert_equal :english, @detector.detect(sample).language
+      assert_equal :english, WhatLanguage.new(only: [:english, :latin]).language(sample)
+    end
+  end
+
+  def test_latin_prose
+    text = "Gallia est omnis divisa in partes tres, quarum unam incolunt Belgae, aliam Aquitani, " \
+           "tertiam qui ipsorum lingua Celtae, nostra Galli appellantur."
+
+    assert_equal :latin, @detector.language(text)
+  end
+
   private
 
   def samples

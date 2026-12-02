@@ -288,9 +288,10 @@ class WhatLanguage
     [counts.max_by { |_name, n| n }.first, letter_count]
   end
 
-  # Text trigrams ranked by descending frequency, mapped to their rank index.
-  # Non-letter/mark characters become spaces. Preserve combining marks used
-  # by the profiles; bound the stream by spaces and ignore repeated spaces.
+  # Text trigrams ranked by descending frequency. Ties share their midpoint
+  # rank so alphabetical order cannot affect their relative weight. The
+  # secondary sort keeps the selection deterministic at the trigram limit.
+  # Non-letter/mark characters become spaces, with repeated spaces collapsed.
   def trigram_positions(text)
     text = text.downcase
     occurrences = text.ascii_only? ? ascii_trigram_counts(text) : unicode_trigram_counts(text)
@@ -298,8 +299,20 @@ class WhatLanguage
       order = b[1] <=> a[1]
       order.zero? ? b[0] <=> a[0] : order
     end.first(TEXT_TRIGRAMS_SIZE)
+
     positions = {}
-    ranked.each_with_index { |(trigram, _count), i| positions[trigram] = i }
+    start = 0
+    while start < ranked.size
+      finish = start + 1
+      frequency = ranked[start][1]
+      finish += 1 while finish < ranked.size && ranked[finish][1] == frequency
+
+      midpoint = (start + finish - 1) / 2
+      while start < finish
+        positions[ranked[start][0]] = midpoint
+        start += 1
+      end
+    end
     positions
   end
 

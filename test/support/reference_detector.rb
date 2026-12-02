@@ -1,8 +1,8 @@
 # frozen_string_literal: true
 
 module WhatLanguageTestSupport
-  # Original scorer from 9507037, kept as an independent equivalence oracle.
-  # Keep the arithmetic here unchanged when optimizing the production scorer.
+  # Direct scorer based on 9507037, with current input rank semantics.
+  # Keep it independent of production scoring and preprocessing optimizations.
   class ReferenceDetector < WhatLanguage
     def language(text)
       detect(text)&.language
@@ -86,7 +86,12 @@ module WhatLanguageTestSupport
 
       ranked = occurrences.to_a.sort { |a, b| [b[1], b[0]] <=> [a[1], a[0]] }.first(TEXT_TRIGRAMS_SIZE)
       positions = {}
-      ranked.each_with_index { |(trigram, _count), i| positions[trigram] = i }
+      start = 0
+      ranked.group_by(&:last).each_value do |group|
+        midpoint = start + (group.size - 1) / 2
+        group.each { |trigram, _count| positions[trigram] = midpoint }
+        start += group.size
+      end
       positions
     end
 

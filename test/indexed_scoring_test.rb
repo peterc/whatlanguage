@@ -4,7 +4,7 @@ require_relative "test_helper"
 require_relative "support/reference_detector"
 
 class IndexedScoringTest < Minitest::Test
-  def test_public_results_match_original_scorer
+  def test_public_results_match_reference_scorer
     samples = JSON.parse(File.read(File.join(__dir__, "fixtures/accuracy_samples.json")))
                   .map { |entry| entry.fetch("sample") }
     samples.concat([

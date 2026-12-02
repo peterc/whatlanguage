@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Give equally frequent input trigrams the same rank so spelling cannot break
+  frequency ties. This changes detection scores and fixes the English sentence
+  misclassified as Latin in #52.
+
 ## 3.0.0 / 2026-10-20
 
 ### Breaking change: nine ISO output codes
